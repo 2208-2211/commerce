@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Groceries | E-Commerce</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+
+<nav>
+        <div class="logo">DailyDay</div>
+
+        <div class="nav-links">
+            <a href="#">Home</a>
+            <a href="#categories">Categories</a>
+            <a href="#login">Login</a>
+            <a href="contact.html">contact</a>
+        </div>
+
+        <div class="nav-icons">
+            <input type="text" placeholder="Search products..." id="searchBox">
+
+            <div class="icon" onclick="addLike()">
+                <i class="fa-regular fa-heart"></i>
+                <span class="count" id="likeCount">0</span>
+            </div>
+
+            <div class="icon" onclick="addToCart()">
+                <i class='fas fa-shopping-cart'></i>
+                <span class="count" id="cartCount">0</span>
+            </div>
+        </div>
+    </nav>
+<button class="back-btn" onclick="goBack()">⬅ </button>
+
+
+<div id="products"></div>
+
+
+
+
+<script>
+  const data = {
+    "Dhal": ["Toor Dhal", "Moong Dhal", "Urad Dhal", "Channa Dhal", "Masoor Dhal", "Green Peas", "Black Gram", "White Peas", "Rajma", "Soya Beans"],
+    "Snacks": ["Potato Chips", "Biscuits", "Cookies", "Mixture", "Murukku", "Peanut Bar", "Popcorn", "Brownie", "Wafer Rolls", "Chocolate"],
+    "Spices": ["Turmeric Powder", "Chilli Powder", "Black Pepper", "Cumin Seeds", "Coriander Powder", "Garam Masala", "Cloves", "Cardamom", "Mustard Seeds", "Fenugreek"],
+    "Cosmetics": ["Ponds", "Face Wash", "Body Lotion", "Perfume", "Talc Powder", "Lip Balm", "Kajal", "Foundation", "Sunscreen", "Hair Oil"],
+    "Cleaning": ["Detergent Powder", "Liquid Cleaner", "Dish Wash", "Floor Cleaner", "Bath Soap", "Hand Wash", "Shampoo", "Conditioner", "Toilet Cleaner", "Fabric Softener"]
+  };
+
+  // Manually mapped image URLs (stable)
+  const images = {
+    "Toor Dhal": "https://t3.ftcdn.net/jpg/16/73/96/98/360_F_1673969856_t65c2tHtP0sHYvVnFuQzmLeGUGpjNcTV.jpg",
+    "Moong Dhal":"https://t4.ftcdn.net/jpg/00/33/34/09/360_F_33340973_DC5UssngAVLrbTVvSd0aENGnnPn5k7nn.jpg",
+    "Urad Dhal":"https://t4.ftcdn.net/jpg/04/22/03/23/360_F_422032303_8Ku4OmxODOOmovkVTGT1yLfjDPMkCuIB.jpg",
+    "Channa Dhal":"https://media.istockphoto.com/id/180811929/photo/background-of-yellow-split-peas-or-chana-dal.jpg?s=612x612&w=0&k=20&c=VzwfPSaZ5Br_6hnWo_EDD7S24IAm3XF4CB2Y4jF1L18=",
+    "Masoor Dhal":"https://t3.ftcdn.net/jpg/04/12/96/30/360_F_412963008_dAmEi4NHhHQXZ9LRBmiH315ovgRfn4kH.jpg",
+    "Green Peas":"https://media.post.rvohealth.io/wp-content/uploads/2020/09/green-peas-thumb.jpg",
+    "Black Gram":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Black_gram.jpg/1280px-Black_gram.jpg",
+    "White Peas":"https://www.jiomart.com/images/product/original/491208702/good-life-dry-white-peas-500-g-product-images-o491208702-p491208702-3-202306141821.jpg?im=Resize=(1000,1000)",
+    "Rajma":"https://t3.ftcdn.net/jpg/04/20/45/66/360_F_420456642_E9wmcPwQ33INivqNwbRk6INMj0qhSH6X.jpg",
+    "Soya Beans":"https://careque.in/cdn/shop/files/SoyaBeanSeeds.jpg?v=1756211667&width=1445",
+    "Potato Chips": "https://static.vecteezy.com/system/resources/thumbnails/013/008/798/small_2x/crispy-golden-potato-chips-snack-texture-background-photo.jpg",
+    "Biscuits":"https://tiimg.tistatic.com/fp/1/007/744/made-from-refined-wheat-flour-milk-sugars-milk-biscuits--632.jpg",
+    "Cookies":"https://www.seriouseats.com/thmb/tX9gin51WuCzNNJLfgKfF69zMxo=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/__opt__aboutcom__coeus__resources__content_migration__serious_eats__seriouseats.com__images__2017__08__20170811-oreos-vicky-wasik-3-274abbe90e1f49998f7ce1dcf0f7fcbd.jpg",
+    "Mixture":"https://indiasweethouse.in/cdn/shop/files/kaju-badam-mixture.jpg?v=1688641151",
+    "Murukku":"https://dww3ueizok6z0.cloudfront.net/food/banner/10184-6b73e40f709030b0bf7672a2c9caf23ece5d91df",
+    "Peanut Bar":"https://www.shutterstock.com/shutterstock/photos/539224435/display_1500/stock-photo-famous-indian-peanut-honey-bars-539224435.jpg",
+    "Popcorn":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQygBRHfrz4h6jBLcowOLYaVMhNJgERKvGtlA&s",
+    "Brownie":"https://www.shutterstock.com/image-photo/delicious-chocolate-brownies-drizzled-rich-600nw-2630747815.jpg",
+    "Wafer Rolls":"https://www.championbiscuits.com/wp-content/uploads/2023/06/WAFER-ROLL-Pack.jpg",
+    "Chocolate":"https://t3.ftcdn.net/jpg/01/73/71/14/360_F_173711487_qbRZkGHv1AD0y14x0jmV12F8G1dxcUbJ.jpg",
+    "Turmeric Powder": "https://www.viralspices.com/wp-content/uploads/2024/11/Untitled-1.jpg",
+    "Chilli Powder":"https://t3.ftcdn.net/jpg/06/80/54/68/360_F_680546849_7mdFrXHwq5j3kguMUzdSUgpnRLcfcTQd.jpg",
+    "Black Pepper":"https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/fro/fro02955/l/9.jpg",
+    "Cumin Seeds":"https://m.media-amazon.com/images/I/712q4iHb-9L._AC_UF894,1000_QL80_.jpg",
+    "Coriander Powder":"https://tiimg.tistatic.com/fp/1/009/713/coriander-powder-019.jpg",
+    "Garam Masala":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTE13YKrN5k94IPteHeRFKsP4wz2acaS1q8Og&s",
+    "Cloves":"https://images.apollo247.in/pd-cms/cms/2025-09/AdobeStock_1567990756.webp?tr=q-80,f-webp,w-400,dpr-2.5,c-at_max%201000w",
+     "Cardamom":"https://greenspices.in/wp-content/uploads/2021/07/Cardamom.jpg",
+     "Mustard Seeds":"https://www.kushaspices.com/wp-content/uploads/2021/01/Mustard-e1616057582117.png",
+     "Fenugreek":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWY72To48L1mXxMU0F4WVETJvCfUKuceVzEQ&s",
+    "Ponds": "https://5.imimg.com/data5/SELLER/Default/2022/3/JM/MM/TB/80377860/ponds-face-cream.jpeg",
+    "Face Wash":"https://cloudinary.images-iherb.com/image/upload/f_auto,q_auto:eco/images/him/him50047/y/29.jpg",
+    "Body Lotion":"https://m.media-amazon.com/images/I/31g-kdcdSeL._AC_SR290,290_.jpg",
+    "Perfume":"https://rukminim2.flixcart.com/image/480/640/xif0q/perfume/1/g/w/-original-imah3g7w6hm2ygw9.jpeg?q=90",
+    "Talc Powder":"https://ponds.in/cdn/shop/products/12139-S1_8901030868993_720x_5e4c276e-2397-4c89-bbeb-e58519b6fd91.jpg?v=1645710310",
+    "Lip Balm":"https://m.media-amazon.com/images/I/317BGZBiMZL._AC_SR290,290_.jpg",
+    "Kajal":"https://5.imimg.com/data5/SELLER/Default/2020/11/NV/ZI/UY/41059862/kajal-pencil-cosmetics-blister-pack.jpg",
+    "Foundation":"https://img.freepik.com/free-vector/foundation-isolated-cosmetics-vector-realistic-skin-care-bottles-label-design-product-placement_1268-18108.jpg",
+    "Sunscreen":"https://aqualogica.in/cdn/shop/files/Photoshoot_1837537e-dbdc-4615-9be1-eaf4aad31a2a.jpg?v=1748960494",
+    "Hair Oil":"https://organicaffaire.com/cdn/shop/files/organic-affaire-keralucious-hair-oil.jpg?v=1709788879",
+    "Detergent Powder": "https://m.media-amazon.com/images/I/619HRPW3elL._AC_UF1000,1000_QL80_.jpg",
+    "Liquid Cleaner":"https://www.bbassets.com/media/uploads/p/l/263839_17-lizol-disinfectant-surface-floor-cleaner-liquid-citrus-kills-999-germs.jpg",
+    "Dish Wash":"https://cdn.dotpe.in/longtail/store-items/1087846/3k5grUt0.jpeg",
+    "Floor Cleaner":"https://m.media-amazon.com/images/I/31Nl6faSopL._AC_SR290,290_.jpg",
+    "Bath Soap":"https://www.galway.in/administrator/public/images/Total_care_soap_(1)_11zon1664350965.jpg",
+    "Hand Wash":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQxa7-IoantBuihPwnb6Jfyulms86SyeCJTaA&s",
+    "Shampoo": "https://images.unsplash.com/photo-1611930022073-b7a4ba5fcccd",
+    "Conditioner":"https://www.tresemme.in/cdn/shop/files/11876_S9-8909106001466_31696d20-116f-4ee8-a21f-537fa865b18e.jpg?v=1718097374",
+    "Toilet Cleaner":"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_zsQHIvf7IFlW432lnYzDHDoT1tkGrFM7_g&s",
+    "Fabric Softener":"https://5.imimg.com/data5/SELLER/Default/2022/11/BY/EI/JT/45013355/719oc0gokns-sl1500-.jpg"
+
+
+  };
+  
+  const prices = {
+  "Toor Dhal": "140/Kg",
+  "Moong Dhal": "130/Kg",
+  "Urad Dhal": "160/Kg",
+  "Channa Dhal": "120/Kg",
+  "Masoor Dhal": "150/Kg",
+  "Green Peas": "110/Kg",
+  "Black Gram": "145/Kg",
+  "White Peas": "100/Kg",
+  "Rajma": "170/Kg",
+  "Soya Beans": "125/Kg",
+
+  "Potato Chips": 60,
+  "Biscuits": 40,
+  "Cookies": 80,
+  "Mixture": "50/50g",
+  "Murukku": 45,
+  "Peanut Bar": 30,
+  "Popcorn": 35,
+  "Namkeen": 55,
+  "Wafer Rolls": 70,
+  "Chocolate": 90,
+
+  "Turmeric Powder": "65/50g",
+  "Chilli Powder": "75/50g",
+  "Black Pepper": "120/50g",
+  "Cumin Seeds": "90/50g",
+  "Coriander Powder": "60/50g",
+  "Garam Masala": "85/50g",
+  "Cloves": "140/50g",
+  "Cardamom": "220/50g",
+  "Mustard Seeds": "50/50g",
+  "Fenugreek": "45/50g",
+
+  "Face Cream": 180,
+  "Face Wash": 150,
+  "Body Lotion": 220,
+  "Perfume": 350,
+  "Talc Powder": 120,
+  "Lip Balm": 90,
+  "Kajal": 110,
+  "Foundation": 280,
+  "Sunscreen": 260,
+  "Hair Oil": 140,
+
+  "Detergent Powder": 95,
+  "Liquid Cleaner": 110,
+  "Dish Wash": 70,
+  "Floor Cleaner": 120,
+  "Bath Soap": 45,
+  "Hand Wash": 80,
+  "Shampoo": 180,
+  "Conditioner": 160,
+  "Toilet Cleaner": 130,
+  "Fabric Softener": 150
+};
+
+
+  const container = document.getElementById("products");
+
+  for (let category in data) {
+    const title = document.createElement("h2");
+    title.textContent = category;
+    container.appendChild(title);
+
+    const grid = document.createElement("div");
+    grid.className = "container";
+
+    data[category].forEach(item => {
+      const imgUrl = images[item] || "https://via.placeholder.com/400x300?text=" + encodeURIComponent(item);
+
+      grid.innerHTML += `
+        <div class="card">
+          <img src="${imgUrl}" alt="${item}">
+          <div class="card-body">
+            <h3>${item}</h3>
+           
+
+           <p class="price">₹${prices[item] || 99}</p>
+
+            <div class="btn-group">
+              <button class="wishlist" onclick="wishlist('${item}')">❤️ Wishlist</button>
+              <button class="order" onclick="order('${item}')">🛒 Order</button>
+              <button class="like" onclick="like('${item}')">👍 Like</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    container.appendChild(grid);
+  }
+
+  function wishlist(item) {
+    alert(item + " added to Wishlist ❤️");
+  }
+
+  function order(item) {
+    alert(item + " ordered successfully 🛒");
+  }
+
+  function like(item) {
+    alert("You liked " + item + " 👍");
+  }
+
+  function goBack() {
+    window.history.back();
+  }
+</script>
+
+</body>
+</html>
